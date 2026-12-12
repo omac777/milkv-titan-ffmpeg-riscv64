@@ -1,0 +1,69 @@
+From a7b7916f9ba7e9e883a488fcdced4ae9a1d694dc Mon Sep 17 00:00:00 2001
+From: David Marceau <uticdmarceau2007@yahoo.ca>
+Date: Sat, 12 Dec 2026 17:41:46 -0500
+Subject: [PATCH] avformat: re-export av_stream_get_first_dts() for Chromium
+ ABI compatibility
+
+Upstream dropped the public av_stream_get_first_dts() accessor when the
+timestamp-generation state moved into the private FFStream struct. The value
+itself is still maintained internally as FFStream.first_dts.
+
+Chromium's media pipeline on Fedora riscv64/x86 links the system libavformat
+and binds the versioned symbol av_stream_get_first_dts@LIBAVFORMAT_63, so a
+rebuilt libavformat that lacks it fails at process start with:
+
+  symbol lookup error: undefined symbol: av_stream_get_first_dts, version LIBAVFORMAT_63
+
+Re-add the accessor as a thin read of cffstream(st)->first_dts. This restores
+ABI compatibility without changing behaviour: nothing in libavformat itself
+calls it, and FFStream.pub is the first member so cffstream() is a plain cast.
+The existing "av*" wildcard in libavformat/libavformat.v exports it under
+LIBAVFORMAT_63 automatically, so no version script change is needed.
+
+Not intended as an upstream API addition; it exists to let a version-matched
+rebuild shadow the distro libraries that Chromium is linked against.
+---
+ libavformat/avformat.h | 13 +++++++++++++
+ libavformat/utils.c    |  5 +++++
+ 2 files changed, 18 insertions(+)
+
+diff --git a/libavformat/avformat.h b/libavformat/avformat.h
+index ef2b08c..8606686 100644
+--- a/libavformat/avformat.h
++++ b/libavformat/avformat.h
+@@ -3185,6 +3185,19 @@ int avformat_match_stream_specifier(AVFormatContext *s, AVStream *st,
+ 
+ int avformat_queue_attached_pictures(AVFormatContext *s);
+ 
++/**
++ * Return the first_dts timestamp tracked internally for a stream.
++ *
++ * Upstream removed this public accessor when the timestamp generation
++ * state moved into the private FFStream. Chromium's media pipeline is
++ * still linked against the versioned symbol av_stream_get_first_dts(),
++ * so it is re-exported here and defined in terms of FFStream.first_dts.
++ *
++ * @param st stream to query
++ * @return the first DTS seen for the stream, or AV_NOPTS_VALUE
++ */
++int64_t av_stream_get_first_dts(const AVStream *st);
++
+ /**
+  * @}
+  */
+diff --git a/libavformat/utils.c b/libavformat/utils.c
+index cb0ae74..91bb527 100644
+--- a/libavformat/utils.c
++++ b/libavformat/utils.c
+@@ -710,3 +710,8 @@ void *ff_bprint_finalize_as_fam(struct AVBPrint *bp, const void *struct_ptr, siz
+ 
+     return p;
+ }
++
++int64_t av_stream_get_first_dts(const AVStream *st)
++{
++    return cffstream(st)->first_dts;
++}
+-- 
+2.55.0
+

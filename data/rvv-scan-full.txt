@@ -1,0 +1,40 @@
+# Full RVV (vector) instruction scan of every real shared object under the prefix.
+# generated 2026-12-12T22:38Z (scan executed from /home/fedora/ffmpeg-build)
+# method: objdump -d <obj> | grep -cE $'\tv[a-z][a-z0-9_.]+\t'
+# board ISA (from /proc/cpuinfo) has NO 'v' extension, so a single vector
+# instruction in a loaded library would be a guaranteed SIGILL.
+# detector validity was established separately in logs/rvv-scan.txt:
+#   positive_control(-march=rv64gcv)=5  negative_control(default)=0  -> pattern_valid=yes
+
+22 real shared objects scanned (symlink aliases such as libavcodec.so / libavcodec.so.63
+were excluded so each physical object is counted once):
+  prefix/lib/libass.so.9.4.1                       vector_insns=0
+  prefix/lib/libavcodec.so.63.30.100               vector_insns=0
+  prefix/lib/libavdevice.so.63.6.100               vector_insns=0
+  prefix/lib/libavfilter.so.12.12.101              vector_insns=0
+  prefix/lib/libavformat.so.63.21.102              vector_insns=0
+  prefix/lib/libavutil.so.61.21.102                vector_insns=0
+  prefix/lib/libmp3lame.so.0.0.0                   vector_insns=0
+  prefix/lib/libnuma.so.1.0.0                      vector_insns=0
+  prefix/lib/libogg.so.0.8.6                       vector_insns=0
+  prefix/lib/libopus.so.0.11.1                     vector_insns=0
+  prefix/lib/libsoxr-lsr.so.0.1.9                  vector_insns=0
+  prefix/lib/libsoxr.so.0.1.2                      vector_insns=0
+  prefix/lib/libswresample.so.7.7.100              vector_insns=0
+  prefix/lib/libswscale.so.10.6.100                vector_insns=0
+  prefix/lib/libvorbis.so.0.4.9                    vector_insns=0
+  prefix/lib/libvorbisenc.so.2.0.12                vector_insns=0
+  prefix/lib/libvorbisfile.so.3.3.8                vector_insns=0
+  prefix/lib/libvpx.so.12.0.0                      vector_insns=0
+  prefix/lib/libx264.so.165                        vector_insns=0
+  prefix/lib/libx265.so.198                        vector_insns=0
+  prefix/lib64/libSvtAv1Enc.so.3.1.2               vector_insns=0
+  prefix/lib64/libdav1d.so.7.0.0                   vector_insns=0
+
+TOTAL vector instructions: 0
+RESULT: CLEAN - zero RVV instructions across the whole prefix, no SIGILL risk from these libraries.
+
+Scope note: this full-prefix scan supersedes logs/rvv-scan.txt, which covered only the
+five dav1d/SvtAv1Enc objects. The ffmpeg/ffprobe executables themselves were not
+disassembled here; their runtime behaviour is covered by the executed round-trips in
+logs/roundtrip-master.txt (all decode/encode invocations exited 0, no signal 4).
