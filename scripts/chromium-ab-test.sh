@@ -24,7 +24,7 @@ python3 -m http.server "$PORT" >/dev/null 2>&1 & SRV=$!
 sleep 1
 probe() { # $1=label  (env LD_LIBRARY_PATH=$LIB set by caller)
   local label="$1"; shift
-  local p; p=$(mktemp -d /tmp/chab-$label-XXXXXX)
+  local slug p; slug=$(echo "$label" | tr -cd "A-Za-z0-9._-"); p=$(mktemp -d "/tmp/chab-${slug}-XXXXXX")
   echo "=== $label ==="
   for pair in "$@"; do
     local c="${pair%%=*}" src="${pair#*=}"
@@ -37,6 +37,6 @@ probe() { # $1=label  (env LD_LIBRARY_PATH=$LIB set by caller)
     echo "  $(echo "$dom" | grep -oE '[a-z0-9]+ \| t=[^<]*' | sed 's/<.*//' | head -1)"
   done
 }
-LIB="";            probe "distro libav*"    h264=vid.mp4 vp9=vp9.webm hevc=hevc.mp4
-LIB="$OURS";       probe "ours prefix-9.0.2" h264=vid.mp4 vp9=vp9.webm hevc=hevc.mp4
+LIB="";            probe "distro libav*"    h264=vid.mp4 vp9=vp9.webm hevc=hevc-hvc1.mp4
+LIB="$OURS";       probe "ours prefix-9.0.2" h264=vid.mp4 vp9=vp9.webm hevc=hevc-hvc1.mp4
 kill $SRV 2>/dev/null
