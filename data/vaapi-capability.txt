@@ -1,0 +1,20 @@
+AMD Tonga gfx8 (Radeon R9 285/380), PCI 1002:6939, driver amdgpu, Fedora 45 riscv64
+Kernel: "Found UVD firmware Version: 1.68 Family ID: 10", "UVD initialized successfully."
+Mesa DRI: 26.2.0-1.fc45 (radeonsi). libva 2.24.1 (private) and system 2.24.1 IDENTICAL results.
+
+vaQueryConfigProfiles: MPEG2Simple(VLD), MPEG2Main(VLD), VAProfileNone(VAEntrypointVideoEncode)
+
+Direct per-profile vaQueryConfigEntrypoints:
+  MPEG2Simple              1(VLD/DECODE)
+  MPEG2Main                1(VLD/DECODE)
+  H264Main                 UNSUPPORTED (VA_STATUS_ERROR_OPERATION_NOT_PERMITTED=12)
+  H264High                 UNSUPPORTED (rc=12)
+  H264ConstrainedBaseline  UNSUPPORTED (rc=12)
+  VC1Main / VC1Advanced    UNSUPPORTED (rc=12)
+  VP8Version0_3            UNSUPPORTED (rc=12)
+  HEVCMain                 UNSUPPORTED (rc=12)
+  VP9Profile0 / Profile2   UNSUPPORTED (rc=12)
+  AV1Profile0              UNSUPPORTED (rc=12)
+
+CONCLUSION: GPU exposes only MPEG-2 VLD. No H.264/HEVC/VP8/VP9/AV1 hardware decode
+for YouTube. Hardware video acceleration is NOT a viable path on this host.
