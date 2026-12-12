@@ -395,6 +395,21 @@ Remaining honest caveats:
   fallback. If the failure seen in a real browser session was on VP9/AV1, this
   build does not change that path. If it was on H.264 (plausible when VP9/AV1 are
   too slow and YouTube falls back), this build is exactly the fix.
+- **Which YouTube streams our build actually affects (measured).** Chromium links
+  `libdav1d.so.7` *directly* (it is a `NEEDED` entry) and statically bundles libvpx,
+  and it has **no `libvpx` `NEEDED`** at all. So AV1 and VP8/VP9 decode without ever
+  entering `libavcodec` - our FFmpeg swap cannot help or hurt them. H.264 is the one
+  mainstream YouTube format that genuinely goes through the `libav*` path we replaced,
+  which is why H.264 is precisely where the fix lands. The practical benefit is on
+  the H.264 fallback stream (and on any site that plays H.264/HEVC/VC-1 via
+  `<video>`), not on the default VP9/AV1 stream.
+- **A live YouTube page could not be fully exercised headless.** Loading
+  `youtube.com/watch?v=aqz-KE-bpKQ` under both library sets hit the same bot / "Sign
+  in to confirm you're not a robot" consent interstitial (identical `bot`/`Sign in`
+  string counts, 131/20 in both), so no `<video>` reached the decode stage to
+  A/B. That is a headless-automation artifact, not a codec result; the local-clip
+  A/B above is the substitute evidence. A real interactive session is needed to
+  confirm the on-page improvement.
 - **HEVC still will not play in Chromium.** Both builds give `CODEC_ERR4` for a valid
   hvc1-tagged Main-profile HEVC file (the clip itself decodes fine via our CLI,
   `rc=0`, 120 frames). `video.canPlayType('video/mp4; codecs="hvc1.1.6.L93.90"')`
